@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "487813142672",
+    "project_id": "flutteruserverify",
+    "storage_bucket": "flutteruserverify.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:487813142672:android:3fe9969a9d09336e3f2015",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "487813142672-nnmd9r2ia05je88p4kri7mvbu9en6upl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDq2OYNIkbqw2BloRYPNkRKPod9WYTtmuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "487813142672-nnmd9r2ia05je88p4kri7mvbu9en6upl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "487813142672-dnn73clm61pi015p69u2eo374oqdktgm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

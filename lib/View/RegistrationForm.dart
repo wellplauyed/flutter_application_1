@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import '../View/UserVerification.dart';
 import '../models/user_model.dart';
 import '../View/SignEmail.dart';
 import '../controllers/account_controller.dart';
@@ -13,12 +16,12 @@ class RegistrationForm extends StatefulWidget {
 class _RegistrationFormState extends State<RegistrationForm> {
   final _formKey = GlobalKey<FormState>();
   String mobileNumber = '';
-  bool _isDirty = false; // Track if user started entering info
+  bool _isDirty = false;
 
   @override
   void initState() {
     super.initState();
-    AccountController.startAccountCreation(); // Start progress
+    AccountController.startAccountCreation();
   }
 
   @override
@@ -48,10 +51,7 @@ class _RegistrationFormState extends State<RegistrationForm> {
                         icon: const Icon(Icons.arrow_back),
                         onPressed: () async {
                           final shouldExit = await _handleBack(context);
-                          if (shouldExit) {
-                            Navigator.of(context).pop();
-                          }
-                          // If shouldExit is false, stay on the page
+                          if (shouldExit) Navigator.of(context).pop();
                         },
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
@@ -78,12 +78,25 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   buildTextFormField(
                     label: 'Mobile Number',
                     onSaved: (value) => mobileNumber = value?.trim() ?? '',
-                    validatorMsg: 'Please enter your mobile number',
                     keyboardType: TextInputType.phone,
                     onChanged: (value) {
                       setState(() {
                         _isDirty = value.isNotEmpty;
                       });
+                    },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your mobile number';
+                      }
+                      final usPattern = RegExp(
+                        r'^(\+1|1)?\s*\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$',
+                      );
+                      final phPattern = RegExp(r'^(\+63|0)9\d{9}$');
+                      if (!usPattern.hasMatch(value) &&
+                          !phPattern.hasMatch(value)) {
+                        return 'Please enter a valid mobile number';
+                      }
+                      return null;
                     },
                   ),
                   const SizedBox(height: 12),
@@ -97,7 +110,23 @@ class _RegistrationFormState extends State<RegistrationForm> {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: handleSubmit,
+                    onPressed: () async {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        final shouldProceed = await _handlePop(
+                          context,
+                          mobileNumber,
+                        );
+                        if (shouldProceed) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const UserVerification(),
+                            ),
+                          );
+                        }
+                      }
+                    },
                     child: const Text('Next'),
                   ),
                   const SizedBox(height: 17),
@@ -119,21 +148,12 @@ class _RegistrationFormState extends State<RegistrationForm> {
     );
   }
 
-  Future<void> handleSubmit() async {
-    if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
-      final user = User(mobileNumber: mobileNumber);
-
-      // TODO: Proceed to next registration screen
-    }
-  }
-
   Widget buildTextFormField({
     required String label,
     required FormFieldSetter<String> onSaved,
-    required String validatorMsg,
-    TextInputType keyboardType = TextInputType.text,
-    ValueChanged<String>? onChanged, // <-- Add this
+    required TextInputType keyboardType,
+    required ValueChanged<String> onChanged,
+    required FormFieldValidator<String> validator,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -144,15 +164,61 @@ class _RegistrationFormState extends State<RegistrationForm> {
         ),
         keyboardType: keyboardType,
         onSaved: onSaved,
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return validatorMsg;
-          }
-          return null;
-        },
-        onChanged: onChanged, // <-- Add this
+        validator: validator,
+        onChanged: onChanged,
       ),
     );
+  }
+
+  Future<bool> _handlePop(BuildContext context, String mobileNumber) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        titlePadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'Make sure your device is nearby',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                softWrap: true,
+                overflow: TextOverflow.visible,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'We will send a code to $mobileNumber to confirm your account.',
+              style: const TextStyle(fontSize: 14),
+              softWrap: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Continue'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Edit number'),
+          ),
+        ],
+      ),
+    );
+
+    return result ?? false;
   }
 
   Future<bool> _handleBack(BuildContext context) async {

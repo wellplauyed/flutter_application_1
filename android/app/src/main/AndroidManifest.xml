@@ -2,7 +2,7 @@
     <application
         android:label="CMCGi Eportal"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/group_logo_round1"
         android:roundIcon="@mipmap/group_logo_round1">
         <activity
             android:name=".MainActivity"

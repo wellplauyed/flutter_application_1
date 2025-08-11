@@ -141,6 +141,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ),
                     );
                   },
+
                   child: const Text('Create Account'),
                 ),
               ),
